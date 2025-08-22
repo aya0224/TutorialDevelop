@@ -1,6 +1,8 @@
 package com.techacademy.service;
-
+//コントローラとリポジトリの間にいる　実際にやりたいことを書くクラス　リポジトリクラスを呼び出す　何でも書いていいところ
+//コントローラ→　サービス　→リポジトリ　コントローラからリポジトリは直接呼び出さない
 import java.util.List;
+import java.util.Set;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional; // 追加
 
@@ -26,12 +28,20 @@ public class UserService {
     public User getUser(Integer id) {
         return userRepository.findById(id).get();
     }
-    // ----- 追加:ここまで -----
+
 
 
     /** Userの登録を行なう */
     @Transactional
     public User saveUser(User user) {
         return userRepository.save(user);
+    }
+
+    /** Userの削除を行なう */
+    @Transactional
+    public void deleteUser(Set<Integer> idck) {
+        for(Integer id : idck) {
+            userRepository.deleteById(id);
+        }
     }
 }
