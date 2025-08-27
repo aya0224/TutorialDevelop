@@ -1,7 +1,6 @@
 package com.techacademy.controller;
 
 import java.util.Set;
-
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult; // 追加
@@ -12,7 +11,6 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
-
 import com.techacademy.entity.User;
 import com.techacademy.service.UserService;
 
@@ -20,7 +18,6 @@ import com.techacademy.service.UserService;
 @RequestMapping("user")
 public class UserController {
     private final UserService service;
-
     public UserController(UserService service) {
         this.service = service;
     }
@@ -57,23 +54,28 @@ public class UserController {
     // ----- 変更ここまで -----
 
     /** User更新画面を表示 */
-    @GetMapping("/update/{id}/")
-    public String getUser(@PathVariable("id") Integer id, Model model) {
-        // Modelに登録
-        model.addAttribute("user", service.getUser(id));
-        // User更新画面に遷移
+    @GetMapping({"/update/{id}/", "/update/"})
+    public String getUser(@PathVariable(value="id", required=false) Integer id,
+            @ModelAttribute("user") User user,Model model) {
+
+        if (id != null) {
+            // 一覧画面から遷移
+
+            model.addAttribute("user", service.getUser(id));
+        }
+
         return "user/update";
     }
-
     /** User更新処理 */
     @PostMapping("/update/{id}/")
-    public String postUser(User user) {
-        // User登録
+    public String postUser(@Validated User user, BindingResult res, Model model) {
+        if(res.hasErrors()) {
+            // エラーあり → getUserをyobu
+            return getUser(null, user, model);
+        }
         service.saveUser(user);
-        // 一覧画面にリダイレクト
         return "redirect:/user/list";
     }
-
     /** User削除処理 */
     @PostMapping(path="list", params="deleteRun")
     public String deleteRun(@RequestParam(name="idck") Set<Integer> idck, Model model) {
